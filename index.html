@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dialer App - BENGALINHO10</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Fundo ultra chamativo com gradiente animado */
+            background: linear-gradient(-45deg, #ff007f, #7928ca, #00dfd8, #ff007f);
+            background-size: 400% 400%;
+            animation: gradientBg 12s ease infinite;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- LUZES E NOMES CIRCULANDO NAS LATERAIS --- */
+        .side-text {
+            position: absolute;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            white-space: nowrap;
+            pointer-events: none;
+            text-shadow: 0 0 20px rgba(0, 223, 216, 0.8), 0 0 40px rgba(255, 0, 127, 0.8);
+        }
+
+        .left-side {
+            left: 10px;
+            top: 0;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            animation: scrollUp 15s linear infinite;
+        }
+
+        .right-side {
+            right: 10px;
+            top: 0;
+            writing-mode: vertical-rl;
+            animation: scrollDown 15s linear infinite;
+        }
+
+        @keyframes scrollUp {
+            0% { transform: translateY(100%) rotate(180deg); }
+            100% { transform: translateY(-100%) rotate(180deg); }
+        }
+
+        @keyframes scrollDown {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* --- CONTAINER DO DISCADOR (Glassmorphism) --- */
+        .dialer-container {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 30px;
+            padding: 30px 20px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        /* Tela de exibição do número */
+        .display-screen {
+            width: 100%;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        #phone-number {
+            width: 100%;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #ffffff;
+            text-align: center;
+            border: none;
+            background: transparent;
+            outline: none;
+            letter-spacing: 1px;
+        }
+
+        #contact-name {
+            font-size: 0.9rem;
+            color: #00dfd8;
+            margin-top: 5px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px rgba(0,223,216,0.5);
+        }
+
+        /* Grade do teclado */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            justify-items: center;
+        }
+
+        /* Estilo dos botões numéricos */
+        .key {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .key:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+        }
+
+        .key .number {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .key .letters {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            margin-top: -2px;
+            letter-spacing: 1px;
+        }
+
+        /* Botões de Ação (Chamar e Apagar) */
+        .actions {
+            grid-column: span 3;
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 20px;
+            padding: 0 10px;
+        }
+
+        .btn-action {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-call {
+            background: linear-gradient(135deg, #25d366, #075e54);
+            color: white;
+            width: 80px; /* Destaca o botão de ligar */
+            height: 80px;
+        }
+
+        .btn-call:active {
+            transform: scale(0.9);
+            box-shadow: 0 0 25px rgba(37, 211, 102, 0.8);
+        }
+
+        .btn-delete {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .btn-delete:active {
+            background: rgba(255, 0, 0, 0.4);
+        }
+
+        /* Ícones simples usando SVG nativo */
+        .icon {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+        }
+
+        /* Responsividade para telas pequenas */
+        @media (max-width: 450px) {
+            .side-text {
+                font-size: 1.8rem;
+            }
+            .dialer-container {
+                max-width: 85%;
+            }
+            .key {
+                width: 65px;
+                height: 65px;
+            }
+            .key .number { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="side-text left-side">
+        BENGALINHO10 • BENGALINHO10 • BENGALINHO10 • BENGALINHO10
+    </div>
+    <div class="side-text right-side">
+        BENGALINHO10 • BENGALINHO10 • BENGALINHO10 • BENGALINHO10
+    </div>
+
+    <div class="dialer-container">
+        
+        <div class="display-screen">
+            <input type="text" id="phone-number" placeholder="Digite o número" readonly>
+            <div id="contact-name">BENGALINHO10 SYSTEM</div>
+        </div>
+
+        <div class="keypad">
+            <div class="key" onclick="appendNumber('1')"><span class="number">1</span><span class="letters">🖁</span></div>
+            <div class="key" onclick="appendNumber('2')"><span class="number">2</span><span class="letters">abc</span></div>
+            <div class="key" onclick="appendNumber('3')"><span class="number">3</span><span class="letters">def</span></div>
+            
+            <div class="key" onclick="appendNumber('4')"><span class="number">4</span><span class="letters">ghi</span></div>
+            <div class="key" onclick="appendNumber('5')"><span class="number">5</span><span class="letters">jkl</span></div>
+            <div class="key" onclick="appendNumber('6')"><span class="number">6</span><span class="letters">mno</span></div>
+            
+            <div class="key" onclick="appendNumber('7')"><span class="number">7</span><span class="letters">pqrs</span></div>
+            <div class="key" onclick="appendNumber('8')"><span class="number">8</span><span class="letters">tuv</span></div>
+            <div class="key" onclick="appendNumber('9')"><span class="number">9</span><span class="letters">wxyz</span></div>
+            
+            <div class="key" onclick="appendNumber('*')"><span class="number" style="margin-top: 10px;">*</span><span class="letters"></span></div>
+            <div class="key" onclick="appendNumber('0')"><span class="number">0</span><span class="letters">+</span></div>
+            <div class="key" onclick="appendNumber('#')"><span class="number">#</span><span class="letters"></span></div>
+
+            <div class="actions">
+                <div style="width: 70px;"></div> 
+                
+                <button class="btn-action btn-call" onclick="makeCall()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                </button>
+                
+                <button class="btn-action btn-delete" onclick="deleteLastDigit()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('phone-number');
+
+        // Adiciona números à tela
+        function appendNumber(digit) {
+            if (display.value.length < 15) { // Limita o tamanho do número
+                display.value += digit;
+            }
+        }
+
+        // Apaga o último dígito
+        function deleteLastDigit() {
+            display.value = display.value.slice(0, -1);
+        }
+
+        // Simula a chamada
+        function makeCall() {
+            const number = display.value;
+            if (number.trim() === "") {
+                alert("Por favor, digite um número primeiro!");
+            } else {
+                alert("Efetuando chamada para: " + number + "\nConectado pelo painel BENGALINHO10");
+            }
+        }
+
+        // Permite usar o teclado físico também
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            if ((key >= '0' && key <= '9') || key === '*' || key === '#') {
+                appendNumber(key);
+            } else if (key === 'Backspace') {
+                deleteLastDigit();
+            } else if (key === 'Enter') {
+                makeCall();
+            }
+        });
+    </script>
+</body>
+</html>
